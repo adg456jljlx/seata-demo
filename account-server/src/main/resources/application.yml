@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: AccountApplication
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/seata_account?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: A88888888
+
+server:
+  port: 8081  # Account模块使用8081端口
+
+dubbo:
+  registry:
+    address: nacos://${nacos.address:localhost}:8848?username=nacos&password=123456
+    # This will enable application-level service discovery only (the recommended service discovery method for Dubbo3).
+    # For users upgrading from Dubbo2.x, please set the value to 'all' for smooth migration.
+    register-mode: instance
+  protocol:
+    name: tri
+    port: 50051
+  application:
+    qos-enable: true
+    name: AccountApplication
+    qos-port: 22221
+    qos-accept-foreign-ip: true
+    logger: slf4j
+    protocol: tri
+  security:
+    serialize:
+      check-mode: WARN
+
+seata:
+  enabled: true
+  application-id: AccountApplication
+  tx-service-group: default_tx_group
+  service:
+    vgroup-mapping:
+      default_tx_group: default
+    grouplist:
+      default: 127.0.0.1:8091
+  registry:
+    type: file
+  config:
+    type: file
+
+# 日志配置 - 启用彩色输出
+logging:
+  pattern:
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr([%thread]){magenta} %clr(%-5level){warn=RED, ERROR=RED, DEBUG=GREEN, INFO=BLUE} %clr(%logger{50}){cyan} - %clr(%msg){white}%n"
+  level:
+    root: INFO
+    com.jl.seata.account: DEBUG
+    # SQL日志配置
+#    org.springframework.jdbc: DEBUG
+#    org.springframework.jdbc.core: DEBUG
+#    org.springframework.jdbc.core.StatementCreatorUtils: TRACE
+#    com.zaxxer.hikari: DEBUG
+#    com.mysql.cj.jdbc: DEBUG

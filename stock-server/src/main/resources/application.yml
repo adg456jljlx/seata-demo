@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: StockApplication
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/seata_stock?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: A88888888
+
+server:
+  port: 8083  # Stock模块使用8083端口
+
+dubbo:
+  registry:
+    address: nacos://${nacos.address:localhost}:8848?username=nacos&password=123456
+    register-mode: instance
+  protocol:
+    name: tri
+    port: 50053
+  application:
+    qos-enable: true
+    name: StockApplication
+    qos-port: 22223  # Stock模块使用22223端口，避免冲突
+    qos-accept-foreign-ip: true
+    logger: slf4j
+    protocol: tri
+
+seata:
+  enabled: true
+  application-id: StockApplication
+  tx-service-group: default_tx_group
+  service:
+    vgroup-mapping:
+      default_tx_group: default
+    grouplist:
+      default: 127.0.0.1:8091
+  registry:
+    type: file
+  config:
+    type: file
+
+# 日志配置 - 启用彩色输出
+logging:
+  pattern:
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr([%thread]){magenta} %clr(%-5level){warn=RED, ERROR=RED, DEBUG=GREEN, INFO=BLUE} %clr(%logger{50}){cyan} - %clr(%msg){white}%n"
+  level:
+    root: INFO
+    com.jl.seata.stock: DEBUG
